@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../ui/components/animated_robot_face.dart';
-import '../../ui/components/hiar_surfaces.dart';
-import '../../ui/theme/hiar_colors.dart';
 import '../../ui/components/hiar_kit.dart';
+import '../../ui/theme/hiar_colors.dart';
 import '../../ui/theme/hiar_tokens.dart';
-import '../../ui/theme/hiar_typography.dart';
-
 
 class SplashScreen extends StatelessWidget {
   final VoidCallback onStart;
@@ -22,7 +19,7 @@ class SplashScreen extends StatelessWidget {
         child: Container(
           decoration: const BoxDecoration(
             gradient: RadialGradient(
-              center: Alignment(0.0, -0.1),
+              center: Alignment(0.0, -0.06),
               radius: 1.15,
               colors: [
                 Color(0xFFFFFFFF),
@@ -32,42 +29,59 @@ class SplashScreen extends StatelessWidget {
               stops: [0.0, 0.55, 1.0],
             ),
           ),
-          child: SizedBox.expand(
-            child: Center(
-              child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    // Séquence logo HIAR : neutre yeux grands ouverts → curieux tête inclinée → sourire enthousiaste yeux fermés
-                    const AnimatedRobotFace(
-                      playIntroSequence: true,
-                      width: 196,
-                      height: 146,
-                    ),
-                    const SizedBox(height: 14),
-                    const HiarPastelBadge(
-                      label: "Assistant Hospitalier HIAR",
-                      icon: Icons.medical_services_outlined,
-                    ),
-                    const SizedBox(height: 10),
-                    const SizedBox(height: HiarSpace.sm),
-                    const Text("Bonjour !", style: HiarTypography.display),
-                    const SizedBox(height: HiarSpace.sm),
-                    Text(
-                      "Touchez l’écran ou dites « Commencer »",
-                      style: HiarTypography.body.copyWith(color: HiarColors.text2),
-                    ),
-                    const SizedBox(height: HiarSpace.xl),
-                    HiarButton.primary(
-                      label: "Commencer",
-                      icon: Icons.touch_app_rounded,
-                      onPressed: onStart,
-                    ),
-                  ],
+          child: SafeArea(
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                // Séquence logo HIAR plein écran : neutre → curieux → sourire enthousiaste
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    const double faceAspect = 1.34;
+                    final double availW = constraints.maxWidth * 0.96;
+                    final double availH = constraints.maxHeight * 0.95;
+                    double faceW = availW;
+                    double faceH = faceW / faceAspect;
+                    if (faceH > availH) {
+                      faceH = availH;
+                      faceW = faceH * faceAspect;
+                    }
+                    return Center(
+                      child: AnimatedRobotFace(
+                        playIntroSequence: true,
+                        width: faceW,
+                        height: faceH,
+                      ),
+                    );
+                  },
                 ),
-              ),
+                // Seul texte conservé : bouton flottant « Commencer » en bas à droite
+                Align(
+                  alignment: Alignment.bottomRight,
+                  child: Padding(
+                    padding: const EdgeInsets.only(
+                      right: HiarSpace.xl,
+                      bottom: HiarSpace.xl,
+                    ),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: HiarRadius.pillAll,
+                        boxShadow: [
+                          BoxShadow(
+                            color: HiarColors.shadow.withOpacity(0.24),
+                            blurRadius: 18,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
+                      ),
+                      child: HiarButton.primary(
+                        label: "Commencer",
+                        icon: Icons.touch_app_rounded,
+                        onPressed: onStart,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),

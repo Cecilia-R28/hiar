@@ -66,11 +66,26 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    // 1. Splash
-    await tester.pumpWidget(MaterialApp(home: SplashScreen(onStart: () {})));
+    // 1. Splash (image animée plein écran, sans texte sauf le bouton flottant « Commencer » en bas à droite)
+    bool splashStarted = false;
+    await tester.pumpWidget(MaterialApp(home: SplashScreen(onStart: () => splashStarted = true)));
     await tester.pump(const Duration(milliseconds: 100));
-    expect(find.byType(AnimatedRobotFace), findsOneWidget);
-    expect(find.text("Bonjour !"), findsOneWidget);
+    final faceFinder = find.byType(AnimatedRobotFace);
+    expect(faceFinder, findsOneWidget);
+    final faceSize = tester.getSize(faceFinder);
+    expect(faceSize.height, greaterThan(500));
+    expect(faceSize.width, greaterThan(650));
+    expect(find.text("Bonjour !"), findsNothing);
+    expect(find.text("Assistant Hospitalier HIAR"), findsNothing);
+    expect(find.text("Touchez l’écran ou dites « Commencer »"), findsNothing);
+    final startFinder = find.text("Commencer");
+    expect(startFinder, findsOneWidget);
+    final startPos = tester.getCenter(startFinder);
+    expect(startPos.dx, greaterThan(900));
+    expect(startPos.dy, greaterThan(550));
+    await tester.tap(startFinder);
+    await tester.pump();
+    expect(splashStarted, isTrue);
 
     // 2. Home (bouton flèche retour uniquement, sans texte "Retour")
     await tester.pumpWidget(
